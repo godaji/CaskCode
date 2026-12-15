@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tokyo Eats — Curated Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --bg:#faf8f5; --card:#ffffff; --ink:#1c1b19; --muted:#6b6660; --line:#e8e3dc;
+    --t1:#2e9e5b; --t2:#d9881f; --t3:#7a52c9; --stay:#2563eb;
+    --t1bg:#eaf6ef; --t2bg:#fcf2e2; --t3bg:#f1ebfb; --staybg:#e8f0fe;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+  header h1{font-size:1.6rem;letter-spacing:-.02em;margin-bottom:4px}
+  header p{color:var(--muted);font-size:.9rem;max-width:660px}
+  .stay{margin:16px 0;background:var(--staybg);border:1px solid #cdddfb;border-radius:14px;
+    padding:13px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .stay .pin{font-size:1.4rem;line-height:1}
+  .stay .info{flex:1;min-width:200px}
+  .stay .info .lbl{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--stay)}
+  .stay .info h2{font-size:1.02rem;margin:1px 0}
+  .stay .info span{font-size:.8rem;color:var(--muted)}
+  .stay a{background:var(--stay);color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;
+    padding:9px 14px;border-radius:9px;white-space:nowrap}
+  #map{height:52vh;min-height:340px;width:100%;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:#dfe6e9}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:6px;padding:0 2px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .controls{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:900;border-bottom:1px solid var(--line)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:170px}
+  input[type=search],select{font:inherit;font-size:.88rem;padding:9px 12px;border:1px solid var(--line);
+    border-radius:9px;background:#fff;color:var(--ink);width:100%}
+  select{width:auto;cursor:pointer}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:.8rem;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;color:var(--muted);transition:.12s}
+  .chip.on{color:#fff;border-color:transparent}
+  .chip[data-t="all"].on{background:#1c1b19}
+  .chip[data-t="1"].on{background:var(--t1)}
+  .chip[data-t="2"].on{background:var(--t2)}
+  .chip[data-t="3"].on{background:var(--t3)}
+  .count{font-size:.8rem;color:var(--muted);margin:14px 2px 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);
+    border-radius:13px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;cursor:pointer}
+  .card[data-t="1"]{border-left-color:var(--t1)}
+  .card[data-t="2"]{border-left-color:var(--t2)}
+  .card[data-t="3"]{border-left-color:var(--t3)}
+  .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .card h3{font-size:1.02rem;letter-spacing:-.01em}
+  .card .tierbadge{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap}
+  .card[data-t="1"] .tierbadge{background:var(--t1bg);color:var(--t1)}
+  .card[data-t="2"] .tierbadge{background:var(--t2bg);color:var(--t2)}
+  .card[data-t="3"] .tierbadge{background:var(--t3bg);color:var(--t3)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);align-items:center}
+  .cuisine{font-weight:600;color:var(--ink)}
+  .rating{font-weight:700;color:var(--ink)}
+  .rating .star{color:#f5a623}
+  .sub{font-size:.8rem;color:var(--muted)}
+  .gmap{margin-top:3px;text-align:center;text-decoration:none;font-size:.84rem;font-weight:600;
+    color:#1a73e8;border:1px solid #d2e3fc;background:#f4f8ff;border-radius:9px;padding:9px}
+  .gmap:hover{background:#e8f0fe}
+  .leaflet-popup-content{font:inherit;margin:11px 13px}
+  .pop b{font-size:.95rem}.pop .pm{font-size:.8rem;color:#555;margin:3px 0}
+  .pop a{color:#1a73e8;font-weight:600;text-decoration:none;font-size:.82rem}
+  .stayIcon{font-size:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  footer{margin-top:30px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  .empty{text-align:center;color:var(--muted);padding:40px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍜 Tokyo Eats</h1>
+    <p>30 hand-picked restaurants — each rated <strong>4.5★+ with 500+ Google reviews</strong>, in three price tiers with no cuisine repeated. Pins sit on the map; tap a pin or card to open its Google Maps page for photos, menu, hours & directions.</p>
+  </header>
+
+  <div class="stay">
+    <div class="pin">🏨</div>
+    <div class="info">
+      <div class="lbl">Our Stay</div>
+      <h2>Light Kiyosumi-Shirakawa</h2>
+      <span>5F, 3-5-5 Shirakawa, Koto-ku, Tokyo 135-0021 · Kiyosumi-Shirakawa Stn.</span>
+    </div>
+    <a href="https://maps.app.goo.gl/tWRRxf4fwb3SsBbs6" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+  </div>
+
+  <div id="map"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#2563eb"></i>Stay</span>
+    <span><i class="dot" style="background:var(--t1)"></i>$ · under ¥2,000</span>
+    <span><i class="dot" style="background:var(--t2)"></i>$$ · ¥2,000–5,000</span>
+    <span><i class="dot" style="background:var(--t3)"></i>$$$ · ¥5,000+</span>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <div class="search"><input type="search" id="q" placeholder="Search name, cuisine or area…"></div>
+      <select id="area"></select>
+      <select id="sort">
+        <option value="rating">Sort: Rating</option>
+        <option value="reviews">Sort: Reviews</option>
+        <option value="dist">Sort: Distance from stay</option>
+        <option value="price">Sort: Price (low→high)</option>
+      </select>
+    </div>
+    <div class="chips" id="chips">
+      <div class="chip on" data-t="all">All</div>
+      <div class="chip" data-t="1">$ · under ¥2,000</div>
+      <div class="chip" data-t="2">$$ · ¥2,000–5,000</div>
+      <div class="chip" data-t="3">$$$ · ¥5,000+</div>
+    </div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No matches — try clearing a filter.</div>
+
+  <footer>
+    Ratings & review counts are live Google Maps data (checked Dec 2026) and skew toward tourist-popular spots. Photos and menus live on each restaurant's Google page. Map tiles © Esri. For groups of 8, reserve ahead. Distances are straight-line from the stay.
+  </footer>
+</div>
+
+<script>
+const STAY={lat:35.68355,lng:139.80075};
+const TCOL={1:"#2e9e5b",2:"#d9881f",3:"#7a52c9"};
+const D=[
+ {n:"Nobunaga Ramen",c:"Ramen",t:1,r:4.8,rv:3946,p:"¥1,000–2,000",pr:1500,a:"Nihonbashi",lat:35.6792485,lng:139.7799594,id:"ChIJcwkviZyJGGARQKi93KoYwQs"},
+ {n:"Tsujita Kanda Suehirocho",c:"Tsukemen",t:1,r:4.9,rv:10188,p:"¥1,000–2,000",pr:1500,a:"Akihabara",lat:35.7031126,lng:139.7710666,id:"ChIJazjtQgCNGGARO606yF6kY7I"},
+ {n:"Ramen Thank Daimon",c:"Tantanmen",t:1,r:4.6,rv:4620,p:"¥1,000–2,000",pr:1500,a:"Daimon",lat:35.655902,lng:139.7531191,id:"ChIJ4c1TeseLGGARJUOYKx9hDMg"},
+ {n:"Ginza Soba-Shiraishi",c:"Soba",t:1,r:4.8,rv:2405,p:"¥1,000–2,000",pr:1500,a:"Roppongi",lat:35.6623173,lng:139.7323214,id:"ChIJbSo9UGuLGGARA0nZWcB1MPs"},
+ {n:"Kagawa Ippuku ART",c:"Sanuki Udon",t:1,r:4.6,rv:2371,p:"¥1,000–2,000",pr:1500,a:"Shibuya",lat:35.6566647,lng:139.7044164,id:"ChIJrTV93NOLGGARTWRdAZBsGJc"},
+ {n:"Happiness is Katsudon",c:"Katsudon",t:1,r:4.8,rv:1783,p:"¥1,000–2,000",pr:1500,a:"Akasaka",lat:35.6742182,lng:139.7372193,id:"ChIJNyEOCsSNGGARXO036vHYakg"},
+ {n:"Kittan Gyoza",c:"Gyoza",t:1,r:4.7,rv:572,p:"¥1,000–2,000",pr:1500,a:"Nakameguro",lat:35.6451383,lng:139.7003023,id:"ChIJ1W3lSxaLGGARF162dcGjIqc"},
+ {n:"Tamago-Ken Shibuya",c:"Omurice / Yoshoku",t:1,r:4.8,rv:4774,p:"¥1,000–3,000",pr:2000,a:"Shibuya",lat:35.6607545,lng:139.6985712,id:"ChIJ6xJFsLCNGGARW_6y2qlTr0o"},
+ {n:"Joto Curry",c:"Japanese Curry",t:1,r:4.5,rv:1955,p:"¥1,000–2,000",pr:1500,a:"Shibuya",lat:35.6571334,lng:139.7038008,id:"ChIJw7WmnVmLGGAR4Wsx5HEgkok"},
+ {n:"Nadai Unatoto",c:"Unagi (casual)",t:1,r:4.5,rv:7303,p:"¥1,000–2,000",pr:1500,a:"Ueno",lat:35.7111357,lng:139.7748663,id:"ChIJ6RMcXZ6OGGARLLk8PdeakXs"},
+ {n:"Tsukishima Monja Okoge",c:"Monjayaki",t:2,r:4.9,rv:35219,p:"¥2,000–3,000",pr:2500,a:"Shibuya",lat:35.6604493,lng:139.699402,id:"ChIJoSq01FyNGGARuu4izIPSdRs"},
+ {n:"Teppan Baby",c:"Okonomiyaki",t:2,r:4.7,rv:3859,p:"¥1,000–3,000",pr:2500,a:"Shinjuku",lat:35.6940479,lng:139.7012389,id:"ChIJLZrOfdeMGGARdcjAP55yY00"},
+ {n:"Gyukatsu Motomura Shibuya",c:"Gyukatsu",t:2,r:4.9,rv:17640,p:"¥2,000–3,000",pr:2500,a:"Shibuya",lat:35.656977,lng:139.7039981,id:"ChIJn2FoeFmLGGARnIog2ijRZXw"},
+ {n:"Yakitori Haretsubame",c:"Yakitori",t:2,r:4.8,rv:3798,p:"¥3,000–5,000",pr:4000,a:"Nishi-Shinjuku",lat:35.694001,lng:139.693275,id:"ChIJ708TlMuNGGARR1-lXndUt_k"},
+ {n:"Ikura Shibuya",c:"Hamburg Steak",t:2,r:4.8,rv:1550,p:"¥2,000–3,000",pr:2500,a:"Shibuya",lat:35.6569375,lng:139.6956165,id:"ChIJiz6gawCLGGARCptS9vyKvbY"},
+ {n:"Kushikatsu Tanaka Ebisu",c:"Kushikatsu",t:2,r:4.7,rv:1559,p:"¥2,000–3,000",pr:2500,a:"Ebisu",lat:35.6486365,lng:139.70942,id:"ChIJPYjem0GLGGARY7su9GWq8W8"},
+ {n:"Nihonbashi Tsujihan (Ark Hills)",c:"Kaisendon",t:2,r:4.5,rv:1944,p:"¥2,000–3,000",pr:2500,a:"Akasaka",lat:35.6673612,lng:139.7400189,id:"ChIJfwFsJoWLGGARdaPg0Xki1CQ"},
+ {n:"Rare Tendon Mitsuyoshi",c:"Tendon",t:2,r:4.5,rv:801,p:"¥3,000–4,000",pr:3500,a:"Ginza",lat:35.6714621,lng:139.7608853,id:"ChIJcWfg_KeLGGAR3oyNuKRGML4"},
+ {n:"Tokyo Oden Love Story",c:"Oden",t:2,r:4.5,rv:599,p:"¥2,000–4,000",pr:3000,a:"Shibuya",lat:35.6581824,lng:139.6993939,id:"ChIJb7j2Hg2LGGARZmqCqgDPkEw"},
+ {n:"Izakaya Terumae",c:"Izakaya",t:2,r:4.8,rv:2171,p:"¥2,000–3,000",pr:2500,a:"Shimokitazawa",lat:35.6593855,lng:139.667484,id:"ChIJsZy8CQDzGGARqbtQdlELH2Y"},
+ {n:"Sushi Teppen",c:"Sushi Omakase",t:3,r:5.0,rv:901,p:"¥10,000+",pr:10000,a:"Shibuya",lat:35.6629664,lng:139.695624,id:"ChIJIfsum5ONGGAR4Py4OO7pZJ4"},
+ {n:"Kobe Beef Wagyu Katana",c:"Wagyu Teppanyaki",t:3,r:4.9,rv:4691,p:"¥10,000+",pr:10000,a:"Asakusa",lat:35.7124399,lng:139.7967908,id:"ChIJJxpbtaqPGGARh7GkXePTWTc"},
+ {n:"Wagyu Sukiyaki Goku",c:"Sukiyaki",t:3,r:5.0,rv:6146,p:"¥5,000–10,000",pr:7500,a:"Asakusa",lat:35.7114922,lng:139.7961524,id:"ChIJv1TzmsWPGGAREPlh12snhyg"},
+ {n:"Hinomaru",c:"Yakiniku",t:3,r:4.9,rv:24259,p:"¥5,000–6,000",pr:5500,a:"Shinjuku",lat:35.6937763,lng:139.7026148,id:"ChIJJbYu9ZmNGGARQN-9DHwAl-E"},
+ {n:"Mo-Mo-Paradise Shinjuku",c:"Shabu-shabu",t:3,r:4.9,rv:14169,p:"¥4,000–10,000",pr:6000,a:"Shinjuku",lat:35.6910075,lng:139.7026367,id:"ChIJvUEnaNqMGGAR46u74Waa6FM"},
+ {n:"Kanimamire Ikebukuro",c:"Crab (Kaiseki)",t:3,r:4.8,rv:1523,p:"¥10,000+",pr:10000,a:"Ikebukuro",lat:35.7320786,lng:139.7129168,id:"ChIJY0rMjjGNGGARbAkNUEitbog"},
+ {n:"Tempura Fukamachi",c:"Tempura Course",t:3,r:4.5,rv:512,p:"¥10,000+",pr:10000,a:"Kyobashi",lat:35.676447,lng:139.7704308,id:"ChIJrXFD_uKLGGARseFHs8I_T38"},
+ {n:"Ise Sueyoshi",c:"Kaiseki",t:3,r:4.9,rv:509,p:"¥10,000+",pr:10000,a:"Nishi-Azabu",lat:35.6586527,lng:139.7235382,id:"ChIJ1aKIaXCLGGARkyTMVC2TFi8"},
+ {n:"L'Effervescence",c:"French Fine Dining",t:3,r:4.6,rv:1005,p:"¥10,000+",pr:10000,a:"Nishi-Azabu",lat:35.660214,lng:139.719405,id:"ChIJV7oGAWWLGGARslO9OGTuG-A"},
+ {n:"Shinbasei",c:"Chanko Nabe",t:3,r:4.5,rv:682,p:"Course ¥5,000+",pr:6000,a:"Shibuya",lat:35.6610494,lng:139.6967707,id:"ChIJd0syZamMGGARridt86TQ7-4"}
+];
+function dist(a){const R=6371,dLat=(a.lat-STAY.lat)*Math.PI/180,dLng=(a.lng-STAY.lng)*Math.PI/180;
+  const x=Math.sin(dLat/2)**2+Math.cos(STAY.lat*Math.PI/180)*Math.cos(a.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+D.forEach((d,i)=>{d.i=i;d.d=dist(d);d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
+
+// ---- Map ----
+const map=L.map('map',{scrollWheelZoom:false}).setView([35.68,139.75],12);
+// Esri World Topo tiles — no API key required (same approach as the CaskCode Edinburgh map)
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:19, attribution:'Tiles © Esri'}).addTo(map);
+L.marker([STAY.lat,STAY.lng],{icon:L.divIcon({className:'',html:'<div class="stayIcon">🏨</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:1000})
+  .bindPopup('<div class="pop"><b>Light Kiyosumi-Shirakawa</b><div class="pm">Our stay · Kiyosumi-Shirakawa</div><a href="https://maps.app.goo.gl/tWRRxf4fwb3SsBbs6" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>').addTo(map);
+const markers={};
+D.forEach(d=>{
+  const m=L.circleMarker([d.lat,d.lng],{radius:8,color:'#fff',weight:2,fillColor:TCOL[d.t],fillOpacity:.95});
+  m.bindPopup(`<div class="pop"><b>${d.n}</b><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`);
+  markers[d.i]=m;
+});
+const allPts=D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]]);
+map.fitBounds(allPts,{padding:[30,30]});
+
+// ---- List + filters ----
+const areas=[...new Set(D.map(d=>d.a))].sort();
+const areaSel=document.getElementById('area');
+areaSel.innerHTML='<option value="">All areas</option>'+areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+let tier="all";
+const grid=document.getElementById('grid'),count=document.getElementById('count'),empty=document.getElementById('empty');
+const q=document.getElementById('q'),sort=document.getElementById('sort');
+
+function render(){
+  const term=q.value.trim().toLowerCase(),area=areaSel.value,s=sort.value;
+  let list=D.filter(d=>(tier==="all"||d.t==tier)&&(!area||d.a===area)&&
+    (!term||(d.n+" "+d.c+" "+d.a).toLowerCase().includes(term)));
+  const shown=new Set(list.map(d=>d.i));
+  D.forEach(d=>{const m=markers[d.i];if(shown.has(d.i)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
+  list.sort((a,b)=> s==="reviews"?b.rv-a.rv : s==="dist"?a.d-b.d : s==="price"?a.pr-b.pr : (b.r-a.r)||(b.rv-a.rv));
+  count.textContent=list.length+" place"+(list.length!==1?"s":"");
+  empty.style.display=list.length?"none":"block";
+  grid.innerHTML=list.map(d=>`
+    <div class="card" data-t="${d.t}" data-i="${d.i}">
+      <div class="top"><h3>${d.n}</h3><span class="tierbadge">${["","$","$$","$$$"][d.t]}</span></div>
+      <div class="meta"><span class="cuisine">${d.c}</span>
+        <span class="rating"><span class="star">★</span> ${d.r.toFixed(1)} <span class="sub">(${d.rv.toLocaleString()})</span></span></div>
+      <div class="meta"><span>${d.p}</span><span>📍 ${d.a}</span><span>${d.d.toFixed(1)} km from stay</span></div>
+      <a class="gmap" href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+    </div>`).join('');
+}
+document.getElementById('chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');tier=c.dataset.t;render();
+});
+grid.addEventListener('click',e=>{
+  const card=e.target.closest('.card');if(!card||e.target.closest('a'))return;
+  const m=markers[card.dataset.i];if(m){map.setView(m.getLatLng(),15);m.openPopup();
+    document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});}
+});
+q.addEventListener('input',render);areaSel.addEventListener('change',render);sort.addEventListener('change',render);
+render();
+setTimeout(()=>map.invalidateSize(),300);
+</script>
+</body>
+</html>
