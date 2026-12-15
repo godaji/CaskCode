@@ -53,6 +53,12 @@
   .pop a{display:block;text-align:center;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;
     font-size:.82rem;padding:8px;border-radius:8px}
   .stayIcon{font-size:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+  .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .ebadge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex:none;color:#fff}
+  .pop .ph{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+  .pop .ph .pe{font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -120,10 +126,19 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map
 L.marker([STAY.lat,STAY.lng],{icon:L.divIcon({className:'',html:'<div class="stayIcon">🏨</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000})
  .bindPopup('<div class="pop"><b>Light Kiyosumi-Shirakawa</b><div class="pm">Our stay · Kiyosumi-Shirakawa</div><a href="https://maps.app.goo.gl/tWRRxf4fwb3SsBbs6" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>').addTo(map);
 
+const ICON={
+ "Ramen":"🍜","Tsukemen":"🍜","Tantanmen":"🌶️","Soba":"🥢","Sanuki Udon":"🍲",
+ "Katsudon":"🍱","Gyoza":"🥟","Omurice / Yoshoku":"🍳","Japanese Curry":"🍛","Unagi (casual)":"🐟",
+ "Monjayaki":"🥘","Okonomiyaki":"🥞","Gyukatsu":"🥩","Yakitori":"🍗","Hamburg Steak":"🍔",
+ "Kushikatsu":"🍢","Kaisendon":"🍚","Tendon":"🍤","Oden":"🍘","Izakaya":"🍶",
+ "Sushi Omakase":"🍣","Wagyu Teppanyaki":"🥩","Sukiyaki":"🍲","Yakiniku":"🍖","Shabu-shabu":"🍲",
+ "Crab (Kaiseki)":"🦀","Tempura Course":"🍤","Kaiseki":"🍱","French Fine Dining":"🍷","Chanko Nabe":"🍲"
+};
+const ic=d=>ICON[d.c]||"🍴";
 const markers={};
 D.forEach(d=>{
-  const m=L.circleMarker([d.lat,d.lng],{radius:8,color:'#fff',weight:2,fillColor:TCOL[d.t],fillOpacity:.95});
-  m.bindPopup(`<div class="pop"><b>${d.n}</b><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]]),{padding:[36,36]});
@@ -137,7 +152,7 @@ function apply(){
   countEl.textContent=" · "+list.length;
   listEl.innerHTML=list.map(d=>`
     <div class="row" data-t="${d.t}" data-i="${d.i}">
-      <div class="bar"></div>
+      <div class="ebadge" style="background:${TCOL[d.t]}">${ic(d)}</div>
       <div class="body">
         <div class="nm">${d.n}</div>
         <div class="mt">${d.c} · ${d.p} · ${d.d.toFixed(1)} km</div>
