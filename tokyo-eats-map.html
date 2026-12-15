@@ -123,7 +123,7 @@ L.marker([STAY.lat,STAY.lng],{icon:L.divIcon({className:'',html:'<div class="sta
 const markers={};
 D.forEach(d=>{
   const m=L.circleMarker([d.lat,d.lng],{radius:8,color:'#fff',weight:2,fillColor:TCOL[d.t],fillOpacity:.95});
-  m.bindPopup(`<div class="pop"><b>${d.n}</b><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPanPadding:[30,30]});
+  m.bindPopup(`<div class="pop"><b>${d.n}</b><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]]),{padding:[36,36]});
@@ -153,7 +153,7 @@ document.getElementById('chips').addEventListener('click',e=>{
 listEl.addEventListener('click',e=>{
   const row=e.target.closest('.row');if(!row)return;
   const m=markers[row.dataset.i];if(!m)return;
-  map.setView(m.getLatLng(),16,{animate:true});
+  map.fitBounds([[STAY.lat,STAY.lng],m.getLatLng()],{padding:[55,55],maxZoom:15,animate:true});
   m.openPopup();
 });
 function openSheet(o){document.body.classList.toggle('sheet-open',o);setTimeout(()=>map.invalidateSize(),280);}
