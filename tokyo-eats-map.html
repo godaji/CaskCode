@@ -55,6 +55,7 @@
   .stayIcon{font-size:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
   .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .fpin.mine{border-color:#f5c518;border-width:3px}
   .spin{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:15px;background:#0d9488;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   .ebadge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
@@ -116,7 +117,10 @@ const D=[
  {n:"Tempura Fukamachi",c:"Tempura Course",t:3,r:4.5,rv:512,p:"¥10,000+",a:"Kyobashi",lat:35.676447,lng:139.7704308,id:"ChIJrXFD_uKLGGARseFHs8I_T38"},
  {n:"Ise Sueyoshi",c:"Kaiseki",t:3,r:4.9,rv:509,p:"¥10,000+",a:"Nishi-Azabu",lat:35.6586527,lng:139.7235382,id:"ChIJ1aKIaXCLGGARkyTMVC2TFi8"},
  {n:"L'Effervescence",c:"French Fine Dining",t:3,r:4.6,rv:1005,p:"¥10,000+",a:"Nishi-Azabu",lat:35.660214,lng:139.719405,id:"ChIJV7oGAWWLGGARslO9OGTuG-A"},
- {n:"Shinbasei",c:"Chanko Nabe",t:3,r:4.5,rv:682,p:"Course ¥5,000+",a:"Shibuya",lat:35.6610494,lng:139.6967707,id:"ChIJd0syZamMGGARridt86TQ7-4"}
+ {n:"Shinbasei",c:"Chanko Nabe",t:3,r:4.5,rv:682,p:"Course ¥5,000+",a:"Shibuya",lat:35.6610494,lng:139.6967707,id:"ChIJd0syZamMGGARridt86TQ7-4"},
+ {n:"Suehiro Sushi",c:"Sushi",t:2,r:4.8,rv:292,p:"¥2,000–5,000",a:"Shirakawa",lat:35.68235,lng:139.802035,id:"ChIJQZHsZj2JGGARfgMal0GC0YA",mine:true},
+ {n:"Yakitori Hana (Kikukawa)",c:"Yakitori",t:2,r:4.8,rv:707,p:"¥3,000–4,000",a:"Kikukawa",lat:35.6882144,lng:139.8054458,id:"ChIJ_9K3nCSJGGARNNDWkKw9MYU",mine:true},
+ {n:"Niku no Tajima (Toyocho)",c:"Wagyu Yakiniku",t:3,r:4.6,rv:559,p:"¥4,000–10,000",a:"Toyocho",lat:35.6701703,lng:139.8195204,id:"ChIJEaMukT6JGGARcAAIIQtQPiQ",mine:true}
 ];
 function dist(a){const R=6371,dLat=(a.lat-STAY.lat)*Math.PI/180,dLng=(a.lng-STAY.lng)*Math.PI/180;
   const x=Math.sin(dLat/2)**2+Math.cos(STAY.lat*Math.PI/180)*Math.cos(a.lat*Math.PI/180)*Math.sin(dLng/2)**2;
@@ -144,13 +148,14 @@ const ICON={
  "Monjayaki":"🥘","Okonomiyaki":"🥞","Gyukatsu":"🥩","Yakitori":"🍗","Hamburg Steak":"🍔",
  "Kushikatsu":"🍢","Kaisendon":"🍚","Tendon":"🍤","Oden":"🍘","Izakaya":"🍶",
  "Sushi Omakase":"🍣","Wagyu Teppanyaki":"🥩","Sukiyaki":"🍲","Yakiniku":"🍖","Shabu-shabu":"🍲",
- "Crab (Kaiseki)":"🦀","Tempura Course":"🍤","Kaiseki":"🍱","French Fine Dining":"🍷","Chanko Nabe":"🍲"
+ "Crab (Kaiseki)":"🦀","Tempura Course":"🍤","Kaiseki":"🍱","French Fine Dining":"🍷","Chanko Nabe":"🍲",
+ "Sushi":"🍣","Wagyu Yakiniku":"🥩"
 };
 const ic=d=>ICON[d.c]||"🍴";
 const markers={};
 D.forEach(d=>{
-  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
-  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin${d.mine?' mine':''}" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]],SHOPS.map(s=>[s.lat,s.lng])),{padding:[36,36]});
@@ -166,7 +171,7 @@ function apply(){
     <div class="row" data-t="${d.t}" data-i="${d.i}">
       <div class="ebadge" style="background:${TCOL[d.t]}">${ic(d)}</div>
       <div class="body">
-        <div class="nm">${d.n}</div>
+        <div class="nm">${d.mine?'⭐ ':''}${d.n}</div>
         <div class="mt">${d.c} · ${d.p} · ${d.d.toFixed(1)} km</div>
       </div>
       <div class="rt"><span class="s">★</span>${d.r.toFixed(1)}</div>
