@@ -55,6 +55,8 @@
   .stayIcon{font-size:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
   .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .spin{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;background:#0d9488;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   .ebadge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
     font-size:18px;flex:none;color:#fff}
   .pop .ph{display:flex;align-items:center;gap:7px;margin-bottom:2px}
@@ -126,6 +128,16 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map
 L.marker([STAY.lat,STAY.lng],{icon:L.divIcon({className:'',html:'<div class="stayIcon">🏨</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000})
  .bindPopup('<div class="pop"><b>Light Kiyosumi-Shirakawa</b><div class="pm">Our stay · Kiyosumi-Shirakawa</div><a href="https://maps.app.goo.gl/tWRRxf4fwb3SsBbs6" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>').addTo(map);
 
+const SHOPS=[
+ {n:"Ito-Yokado Kiba",note:"Large supermarket · meat, sushi &amp; sake · 10AM–10PM · ~2 km",lat:35.665584,lng:139.8046592,id:"ChIJ_740xQeJGGARzlqzAToctR4"},
+ {n:"Maruetsu Kiyosumi-Shirakawa",note:"Nearest supermarket · groceries, sushi, sake · 9AM–10:45PM · ~1 km",lat:35.6821517,lng:139.8076171,id:"ChIJXbRB3xiJGGAR8ybR3k5Ji90"}
+];
+SHOPS.forEach(s=>{
+  const g="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.n)+"&query_place_id="+s.id;
+  L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:'<div class="spin">🛒</div>',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]}),zIndexOffset:900})
+   .bindPopup(`<div class="pop"><div class="ph"><span class="pe">🛒</span><b>${s.n}</b></div><div class="pm">${s.note}</div><a href="${g}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false}).addTo(map);
+});
+
 const ICON={
  "Ramen":"🍜","Tsukemen":"🍜","Tantanmen":"🌶️","Soba":"🥢","Sanuki Udon":"🍲",
  "Katsudon":"🍱","Gyoza":"🥟","Omurice / Yoshoku":"🍳","Japanese Curry":"🍛","Unagi (casual)":"🐟",
@@ -141,7 +153,7 @@ D.forEach(d=>{
   m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from stay</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
-map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]]),{padding:[36,36]});
+map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[STAY.lat,STAY.lng]],SHOPS.map(s=>[s.lat,s.lng])),{padding:[36,36]});
 
 let tier="all";
 const listEl=document.getElementById('list'),countEl=document.getElementById('count');
