@@ -53,6 +53,7 @@
   .pop b{font-size:.98rem;color:var(--ink)}
   .pop .pm{font-size:.8rem;color:#555;margin:4px 0 6px}
   .pop .ckline{font-size:.8rem;color:var(--ck);font-weight:600;margin:0 0 8px}
+  .pop .recline{font-size:.8rem;color:#2e7d46;font-weight:600;margin:0 0 6px}
   .pop a{display:block;text-align:center;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:.82rem;padding:8px;border-radius:8px}
   .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -90,16 +91,16 @@ const ICON={
 const ic=d=>ICON[d.c]||"🍴";
 // ck: corkage note (string) — shown as a wine badge; "Corkage-free" filter keeps entries whose ck contains "free"
 const D=[
- {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:1,r:4.4,rv:110,p:"A$19–57",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true,ck:"Corkage: not allowed"},
- {n:"Dwaejijeon (돼지전) — Hapjeong",c:"Pork BBQ",t:1,r:4.6,rv:54,p:"A$19–29",a:"Hapjeong / Mapo",lat:37.5497852,lng:126.9102101,id:"ChIJazVKkZmZfDUR4Pbn1blLiIY",mine:true,ck:"Corkage: 1 bottle free"},
- {n:"Minso Hanu (민소한우) — Seo-Yeouido",c:"Korean BBQ",t:2,r:4.0,rv:178,p:"A$40+",a:"Yeouido / Yeongdeungpo",lat:37.5229056,lng:126.9242728,id:"ChIJ80CbBz2ffDURZTAe2-dGNZU",mine:true,ck:"Corkage-free"},
- {n:"Chungkiwa Town (청기와타운) — Hongdae",c:"Korean BBQ",t:2,r:4.5,rv:188,p:"A$19–67",a:"Hongdae / Mapo",lat:37.5542982,lng:126.9209742,id:"ChIJBSc4xdWZfDURv-p7pd3SYTM",mine:true,ck:"Corkage-free"},
- {n:"Kyochon Chicken (교촌치킨) — Hongdae",c:"Fried Chicken",t:1,r:4.0,rv:2107,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5535944,lng:126.9201354,id:"ChIJOc4lEduYfDURupLmvgHXcMs",mine:true,ck:"Corkage: not allowed"},
+ {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:1,r:4.4,rv:110,p:"A$19–57",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true,ck:"Corkage: not allowed",rec:"양등심꼬치 A$15 · 양갈비 A$24"},
+ {n:"Dwaejijeon (돼지전) — Hapjeong",c:"Pork BBQ",t:1,r:4.6,rv:54,p:"A$19–29",a:"Hapjeong / Mapo",lat:37.5497852,lng:126.9102101,id:"ChIJazVKkZmZfDUR4Pbn1blLiIY",mine:true,ck:"Corkage: 1 bottle free",rec:"돈마호크 A$24 · 삼겹/목살 A$19"},
+ {n:"Minso Hanu (민소한우) — Seo-Yeouido",c:"Korean BBQ",t:2,r:4.0,rv:178,p:"A$40+",a:"Yeouido / Yeongdeungpo",lat:37.5229056,lng:126.9242728,id:"ChIJ80CbBz2ffDURZTAe2-dGNZU",mine:true,ck:"Corkage-free",rec:"특등심 A$57 · 민소 스페셜 세트"},
+ {n:"Chungkiwa Town (청기와타운) — Hongdae",c:"Korean BBQ",t:2,r:4.5,rv:188,p:"A$19–67",a:"Hongdae / Mapo",lat:37.5542982,lng:126.9209742,id:"ChIJBSc4xdWZfDURv-p7pd3SYTM",mine:true,ck:"Corkage-free",rec:"수원왕갈비 A$31 · 육회 A$19"},
+ {n:"Kyochon Chicken (교촌치킨) — Hongdae",c:"Fried Chicken",t:1,r:4.0,rv:2107,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5535944,lng:126.9201354,id:"ChIJOc4lEduYfDURupLmvgHXcMs",mine:true,ck:"Corkage: not allowed",rec:"허니콤보 A$22"},
  {n:"Tio de Santa Barbara (멕시칸) — Hongdae",c:"Mexican",t:1,r:4.4,rv:94,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5499846,lng:126.9180793,id:"ChIJ7xEYzwyZfDURKsCAcD7v0cc",mine:true,ck:"Corkage: not allowed"},
- {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true,ck:"Corkage: not allowed"},
- {n:"Hawai Jogae (하와이조개, 조개찜) — Hongdae",c:"Clams",t:1,r:4.9,rv:992,p:"A$19–76",a:"Hongdae / Mapo",lat:37.5520766,lng:126.9226757,id:"ChIJ_yxF2MSYfDUR55ybZSlrar8",mine:true,ck:"Corkage: 1 bottle free"},
- {n:"Mapo Naru (마포나루) — Acro",c:"Bossam / Jeon",t:1,r:4.0,rv:265,p:"A$19–29",a:"Mapo-daero / Mapo",lat:37.5412537,lng:126.9489374,id:"ChIJCfvqdKaYfDURPRfs4rhgcx4",mine:true,ck:"Corkage: not allowed"},
- {n:"Hyeongje Galbi (형제갈비) — Sinchon",c:"Korean BBQ",t:2,r:3.8,rv:1028,p:"A$40+",a:"Sinchon / Seodaemun",lat:37.5577272,lng:126.9373668,id:"ChIJDbDtBZSYfDURCGZZsVIzlvg",mine:true,ck:"Corkage: not allowed"}
+ {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true,ck:"Corkage: not allowed",rec:"짜장면 A$8 · 탕수육 A$21 · 삼선볶음밥 A$10"},
+ {n:"Hawai Jogae (하와이조개, 조개찜) — Hongdae",c:"Clams",t:1,r:4.9,rv:992,p:"A$19–76",a:"Hongdae / Mapo",lat:37.5520766,lng:126.9226757,id:"ChIJ_yxF2MSYfDUR55ybZSlrar8",mine:true,ck:"Corkage: 1 bottle free",rec:"조개구이 세트(2인) A$48"},
+ {n:"Mapo Naru (마포나루) — Acro",c:"Bossam / Jeon",t:1,r:4.0,rv:265,p:"A$19–29",a:"Mapo-daero / Mapo",lat:37.5412537,lng:126.9489374,id:"ChIJCfvqdKaYfDURPRfs4rhgcx4",mine:true,ck:"Corkage: not allowed",rec:"해물파전 A$17 · 굴보쌈 A$33 · 닭볶음탕 A$30"},
+ {n:"Hyeongje Galbi (형제갈비) — Sinchon",c:"Korean BBQ",t:2,r:3.8,rv:1028,p:"A$40+",a:"Sinchon / Seodaemun",lat:37.5577272,lng:126.9373668,id:"ChIJDbDtBZSYfDURCGZZsVIzlvg",mine:true,ck:"Corkage: not allowed",rec:"생갈비·양념갈비 A$48 · 평양냉면 A$14"}
 ];
 const ckFree=d=>d.ck&&/free/i.test(d.ck);
 D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
@@ -112,7 +113,8 @@ const markers={};
 D.forEach(d=>{
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin${d.mine?' mine':''}" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
   const ckline=d.ck?`<div class="ckline">🍷 ${d.ck}</div>`:'';
-  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a}</div>${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  const recline=d.rec?`<div class="recline">👍 ${d.rec}</div>`:'';
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a}</div>${recline}${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]),{padding:[40,40],maxZoom:15});
