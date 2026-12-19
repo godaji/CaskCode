@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-  :root{--t1:#2e9e5b;--t2:#d9881f;--t3:#7a52c9;--ink:#1c1b19;--muted:#6b6660;--line:#e8e3dc}
+  :root{--t1:#2e9e5b;--t2:#d9881f;--t3:#7a52c9;--ck:#8b2e4f;--ink:#1c1b19;--muted:#6b6660;--line:#e8e3dc}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
   #map{position:fixed;top:0;left:0;right:0;bottom:0;transition:bottom .25s ease;background:#dfe6e9}
@@ -21,6 +21,8 @@
   .chip[data-t="1"].on{background:var(--t1)}
   .chip[data-t="2"].on{background:var(--t2)}
   .chip[data-t="3"].on{background:var(--t3)}
+  #ckToggle{box-shadow:0 1px 5px rgba(0,0,0,.18);border:1.5px solid var(--ck);color:var(--ck);background:#fff}
+  #ckToggle.on{background:var(--ck);color:#fff;border-color:var(--ck)}
 
   #burger{position:fixed;top:10px;right:10px;z-index:600;width:44px;height:44px;border:none;border-radius:12px;
     background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;line-height:1;color:var(--ink)}
@@ -42,13 +44,15 @@
   .row .body{flex:1;min-width:0}
   .row .nm{font-weight:600;font-size:.92rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .row .mt{font-size:.78rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .ck{color:var(--ck);font-weight:600}
   .row .rt{font-weight:700;font-size:.85rem;color:var(--ink);flex:none}
   .row .rt .s{color:#f5a623}
   .leaflet-popup-content{font:inherit;margin:11px 13px;min-width:160px}
   .pop .ph{display:flex;align-items:center;gap:7px;margin-bottom:2px}
   .pop .ph .pe{font-size:1.2rem}
   .pop b{font-size:.98rem;color:var(--ink)}
-  .pop .pm{font-size:.8rem;color:#555;margin:4px 0 8px}
+  .pop .pm{font-size:.8rem;color:#555;margin:4px 0 6px}
+  .pop .ckline{font-size:.8rem;color:var(--ck);font-weight:600;margin:0 0 8px}
   .pop a{display:block;text-align:center;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:.82rem;padding:8px;border-radius:8px}
   .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -63,6 +67,7 @@
   <button class="chip" data-t="1">under ₩15k</button>
   <button class="chip" data-t="2">₩15k–40k</button>
   <button class="chip" data-t="3">₩40k+</button>
+  <button class="chip" id="ckToggle">🍷 Corkage-free</button>
 </div>
 <button id="burger" aria-label="List">☰</button>
 
@@ -78,15 +83,18 @@
 <script>
 const TCOL={1:"#2e9e5b",2:"#d9881f",3:"#7a52c9"};
 const ICON={
- "Lamb Skewers":"🍢","Korean BBQ":"🥩","Samgyeopsal":"🥓","Chicken":"🍗","Fried Chicken":"🍗",
+ "Lamb Skewers":"🍢","Korean BBQ":"🥩","Pork BBQ":"🥓","Samgyeopsal":"🥓","Chicken":"🍗","Fried Chicken":"🍗",
  "Jjigae":"🍲","Gukbap":"🍲","Noodles":"🍜","Naengmyeon":"🍜","Kalguksu":"🍜","Gimbap":"🍙",
  "Tteokbokki":"🌶️","Sushi":"🍣","Hoe (Sashimi)":"🐟","Jokbal":"🍖","Bossam":"🍖",
  "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️"
 };
 const ic=d=>ICON[d.c]||"🍴";
+// ck: corkage note (string) — shown as a wine badge; "Corkage-free" filter keeps entries whose ck contains "free"
 const D=[
- {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:2,r:4.4,rv:110,p:"₩20,000–60,000",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true}
+ {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:2,r:4.4,rv:110,p:"₩20,000–60,000",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true},
+ {n:"Dwaejijeon (돼지전) — Hapjeong",c:"Pork BBQ",t:2,r:4.6,rv:54,p:"₩20,000–30,000",a:"Hapjeong / Mapo",lat:37.5497852,lng:126.9102101,id:"ChIJazVKkZmZfDUR4Pbn1blLiIY",mine:true,ck:"Corkage: 1 bottle free"}
 ];
+const ckFree=d=>d.ck&&/free/i.test(d.ck);
 D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
 
 const map=L.map('map',{zoomControl:true,attributionControl:false}).setView([37.55,126.98],12);
@@ -96,14 +104,15 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map
 const markers={};
 D.forEach(d=>{
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin${d.mine?' mine':''}" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
-  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a}</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  const ckline=d.ck?`<div class="ckline">🍷 ${d.ck}</div>`:'';
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a}</div>${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]),{padding:[40,40],maxZoom:15});
 
-let tier="all";
+let tier="all",corkageOnly=false;
 const listEl=document.getElementById('list'),countEl=document.getElementById('count');
-function filtered(){return D.filter(d=>tier==="all"||d.t==tier);}
+function filtered(){return D.filter(d=>(tier==="all"||d.t==tier)&&(!corkageOnly||ckFree(d)));}
 function apply(){
   const list=filtered(),shown=new Set(list.map(d=>d.i));
   D.forEach(d=>{const m=markers[d.i];if(shown.has(d.i)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
@@ -113,14 +122,16 @@ function apply(){
       <div class="ebadge" style="background:${TCOL[d.t]}">${ic(d)}</div>
       <div class="body">
         <div class="nm">${d.mine?'⭐ ':''}${d.n}</div>
-        <div class="mt">${d.c} · ${d.p}</div>
+        <div class="mt">${d.c} · ${d.p}${d.ck?` · <span class="ck">🍷 ${d.ck.replace(/^Corkage:\s*/,'')}</span>`:''}</div>
       </div>
       <div class="rt"><span class="s">★</span>${d.r.toFixed(1)}</div>
     </div>`).join('');
 }
 document.getElementById('chips').addEventListener('click',e=>{
-  const c=e.target.closest('.chip');if(!c)return;
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  const ck=e.target.closest('#ckToggle');
+  if(ck){corkageOnly=!corkageOnly;ck.classList.toggle('on',corkageOnly);apply();return;}
+  const c=e.target.closest('.chip[data-t]');if(!c)return;
+  document.querySelectorAll('.chip[data-t]').forEach(x=>x.classList.remove('on'));
   c.classList.add('on');tier=c.dataset.t;apply();
 });
 listEl.addEventListener('click',e=>{
