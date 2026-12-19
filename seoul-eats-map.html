@@ -98,7 +98,8 @@ const D=[
  {n:"Tio de Santa Barbara (멕시칸) — Hongdae",c:"Mexican",t:1,r:4.4,rv:94,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5499846,lng:126.9180793,id:"ChIJ7xEYzwyZfDURKsCAcD7v0cc",mine:true,ck:"Corkage: not allowed"},
  {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true,ck:"Corkage: not allowed"},
  {n:"Hawai Jogae (하와이조개, 조개찜) — Hongdae",c:"Clams",t:1,r:4.9,rv:992,p:"A$19–76",a:"Hongdae / Mapo",lat:37.5520766,lng:126.9226757,id:"ChIJ_yxF2MSYfDUR55ybZSlrar8",mine:true,ck:"Corkage: 1 bottle free"},
- {n:"Mapo Naru (마포나루) — Acro",c:"Bossam / Jeon",t:1,r:4.0,rv:265,p:"A$19–29",a:"Mapo-daero / Mapo",lat:37.5412537,lng:126.9489374,id:"ChIJCfvqdKaYfDURPRfs4rhgcx4",mine:true,ck:"Corkage: not allowed"}
+ {n:"Mapo Naru (마포나루) — Acro",c:"Bossam / Jeon",t:1,r:4.0,rv:265,p:"A$19–29",a:"Mapo-daero / Mapo",lat:37.5412537,lng:126.9489374,id:"ChIJCfvqdKaYfDURPRfs4rhgcx4",mine:true,ck:"Corkage: not allowed"},
+ {n:"Hyeongje Galbi (형제갈비) — Sinchon",c:"Korean BBQ",t:2,r:3.8,rv:1028,p:"A$40+",a:"Sinchon / Seodaemun",lat:37.5577272,lng:126.9373668,id:"ChIJDbDtBZSYfDURCGZZsVIzlvg",mine:true,ck:"Corkage: not allowed"}
 ];
 const ckFree=d=>d.ck&&/free/i.test(d.ck);
 D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
