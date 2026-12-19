@@ -13,7 +13,7 @@
   #map{position:fixed;top:0;left:0;right:0;bottom:0;transition:bottom .25s ease;background:#dfe6e9}
   body.sheet-open #map{bottom:50vh}
 
-  .chips{position:fixed;top:10px;left:10px;right:58px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
+  .chips{position:fixed;top:10px;left:10px;right:110px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
   .chip{font-size:.8rem;font-weight:700;padding:8px 12px;border-radius:99px;border:none;cursor:pointer;
     background:#fff;color:var(--muted);box-shadow:0 1px 5px rgba(0,0,0,.18);transition:.12s}
   .chip.on{color:#fff}
@@ -26,6 +26,18 @@
 
   #burger{position:fixed;top:10px;right:10px;z-index:600;width:44px;height:44px;border:none;border-radius:12px;
     background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;line-height:1;color:var(--ink)}
+  #help{position:fixed;top:10px;right:62px;z-index:600;width:44px;height:44px;border:none;border-radius:12px;
+    background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:1.2rem;font-weight:800;cursor:pointer;line-height:1;color:#1a73e8}
+  .modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .modalcard{background:#fff;border-radius:16px;max-width:440px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .modalhead b{font-size:1.05rem}
+  #closeHelp{border:none;background:#f0ece6;width:30px;height:30px;border-radius:8px;font-size:1rem;cursor:pointer;color:var(--muted)}
+  .tips{list-style:none;margin:0;padding:0}
+  .tips li{display:flex;gap:9px;padding:11px 0;border-top:1px solid var(--line);font-size:.9rem;line-height:1.45;color:var(--ink)}
+  .tips li:first-child{border-top:none}
+  .tips .te{font-size:1.25rem;flex:none;line-height:1.2}
 
   .sheet{position:fixed;left:0;right:0;bottom:0;height:50vh;z-index:700;background:#fff;
     border-radius:18px 18px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.18);
@@ -72,7 +84,20 @@
   <button class="chip" data-t="2">A$40+</button>
   <button class="chip" id="ckToggle">🍷 Corkage-free</button>
 </div>
+<button id="help" aria-label="Tips">?</button>
 <button id="burger" aria-label="List">☰</button>
+
+<div class="modal" id="helpModal">
+  <div class="modalcard">
+    <div class="modalhead"><b>🍴 Local tips</b><button id="closeHelp" aria-label="Close">✕</button></div>
+    <ul class="tips">
+      <li><span class="te">🥩</span><span>For Korean beef (hanwoo), go to <b>Minso Hanu</b>. Order flower sirloin (꽃등심), tenderloin (안심) and beef tartare (육회), then finish with nurungji — crispy scorched rice (누룽지).</span></li>
+      <li><span class="te">🍗</span><span><b>Kyochon Chicken</b> is best enjoyed at home — order delivery and get the Honey Combo.</span></li>
+      <li><span class="te">🍢</span><span>At <b>Iganey</b>, go for the lamb loin skewers (양등심꼬치).</span></li>
+      <li><span class="te">🦪</span><span>Craving clams or oysters cooked safely? Have them steamed/grilled at <b>Hawai Jogae</b>.</span></li>
+    </ul>
+  </div>
+</div>
 
 <div class="sheet" id="sheet">
   <div class="sheet-head">
@@ -161,6 +186,10 @@ listEl.addEventListener('click',e=>{
 function openSheet(o){document.body.classList.toggle('sheet-open',o);setTimeout(()=>map.invalidateSize(),280);}
 document.getElementById('burger').addEventListener('click',()=>openSheet(!document.body.classList.contains('sheet-open')));
 document.getElementById('closeSheet').addEventListener('click',()=>openSheet(false));
+const helpModal=document.getElementById('helpModal');
+document.getElementById('help').addEventListener('click',()=>helpModal.classList.add('on'));
+document.getElementById('closeHelp').addEventListener('click',()=>helpModal.classList.remove('on'));
+helpModal.addEventListener('click',e=>{if(e.target===helpModal)helpModal.classList.remove('on');});
 apply();
 </script>
 </body>
