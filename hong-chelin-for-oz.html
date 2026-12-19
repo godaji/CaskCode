@@ -122,6 +122,7 @@ D.forEach(d=>{
   const ckline=d.ck?`<div class="ckline">🍷 ${d.ck}</div>`:'';
   const recline=d.rec?`<div class="recline">👍 ${d.rec}</div>`:'';
   m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.hong?'🏅 ':(d.mine?'⭐ ':'')}${d.n}</b>${d.hong?'<span class="hongbadge">Hong-chelin</span>':''}</div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from home</div>${recline}${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  m.on('click',()=>map.fitBounds([[HOME.lat,HOME.lng],m.getLatLng()],{padding:[55,55],maxZoom:15,animate:true}));
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[HOME.lat,HOME.lng]]),{padding:[40,40],maxZoom:15});
