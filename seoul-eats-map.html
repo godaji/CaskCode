@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Seoul Eats</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{--t1:#2e9e5b;--t2:#d9881f;--t3:#7a52c9;--ink:#1c1b19;--muted:#6b6660;--line:#e8e3dc}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #map{position:fixed;top:0;left:0;right:0;bottom:0;transition:bottom .25s ease;background:#dfe6e9}
+  body.sheet-open #map{bottom:50vh}
+
+  .chips{position:fixed;top:10px;left:10px;right:58px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:.8rem;font-weight:700;padding:8px 12px;border-radius:99px;border:none;cursor:pointer;
+    background:#fff;color:var(--muted);box-shadow:0 1px 5px rgba(0,0,0,.18);transition:.12s}
+  .chip.on{color:#fff}
+  .chip[data-t="all"].on{background:#1c1b19}
+  .chip[data-t="1"].on{background:var(--t1)}
+  .chip[data-t="2"].on{background:var(--t2)}
+  .chip[data-t="3"].on{background:var(--t3)}
+
+  #burger{position:fixed;top:10px;right:10px;z-index:600;width:44px;height:44px;border:none;border-radius:12px;
+    background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;line-height:1;color:var(--ink)}
+
+  .sheet{position:fixed;left:0;right:0;bottom:0;height:50vh;z-index:700;background:#fff;
+    border-radius:18px 18px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.18);
+    transform:translateY(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+  body.sheet-open .sheet{transform:translateY(0)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid var(--line);position:relative}
+  .sheet-head .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:#d8d2ca}
+  .sheet-head b{font-size:.95rem}
+  .sheet-head #count{font-size:.78rem;color:var(--muted);font-weight:400;margin-left:6px}
+  #closeSheet{border:none;background:#f0ece6;width:30px;height:30px;border-radius:8px;font-size:1rem;cursor:pointer;color:var(--muted)}
+  .list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 20px}
+  .row{display:flex;gap:10px;align-items:center;padding:11px 10px;border-radius:11px;cursor:pointer}
+  .row:active{background:#f6f2ec}
+  .row+.row{border-top:1px solid #f1ece5}
+  .ebadge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;color:#fff}
+  .row .body{flex:1;min-width:0}
+  .row .nm{font-weight:600;font-size:.92rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .mt{font-size:.78rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .rt{font-weight:700;font-size:.85rem;color:var(--ink);flex:none}
+  .row .rt .s{color:#f5a623}
+  .leaflet-popup-content{font:inherit;margin:11px 13px;min-width:160px}
+  .pop .ph{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+  .pop .ph .pe{font-size:1.2rem}
+  .pop b{font-size:.98rem;color:var(--ink)}
+  .pop .pm{font-size:.8rem;color:#555;margin:4px 0 8px}
+  .pop a{display:block;text-align:center;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:.82rem;padding:8px;border-radius:8px}
+  .fpin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .fpin.mine{border-color:#f5c518;border-width:3px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="chips" id="chips">
+  <button class="chip on" data-t="all">All</button>
+  <button class="chip" data-t="1">under ₩15k</button>
+  <button class="chip" data-t="2">₩15k–40k</button>
+  <button class="chip" data-t="3">₩40k+</button>
+</div>
+<button id="burger" aria-label="List">☰</button>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-head">
+    <div class="grab"></div>
+    <div><b>Restaurants</b><span id="count"></span></div>
+    <button id="closeSheet" aria-label="Close">✕</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+const TCOL={1:"#2e9e5b",2:"#d9881f",3:"#7a52c9"};
+const ICON={
+ "Lamb Skewers":"🍢","Korean BBQ":"🥩","Samgyeopsal":"🥓","Chicken":"🍗","Fried Chicken":"🍗",
+ "Jjigae":"🍲","Gukbap":"🍲","Noodles":"🍜","Naengmyeon":"🍜","Kalguksu":"🍜","Gimbap":"🍙",
+ "Tteokbokki":"🌶️","Sushi":"🍣","Hoe (Sashimi)":"🐟","Jokbal":"🍖","Bossam":"🍖",
+ "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️"
+};
+const ic=d=>ICON[d.c]||"🍴";
+const D=[
+ {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:2,r:4.4,rv:110,p:"₩20,000–60,000",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true}
+];
+D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
+
+const map=L.map('map',{zoomControl:true,attributionControl:false}).setView([37.55,126.98],12);
+// Esri World Topo tiles — no API key (same approach as the Tokyo map)
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map);
+
+const markers={};
+D.forEach(d=>{
+  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin${d.mine?' mine':''}" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.mine?'⭐ ':''}${d.n}</b></div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a}</div><a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  markers[d.i]=m;
+});
+map.fitBounds(D.map(d=>[d.lat,d.lng]),{padding:[40,40],maxZoom:15});
+
+let tier="all";
+const listEl=document.getElementById('list'),countEl=document.getElementById('count');
+function filtered(){return D.filter(d=>tier==="all"||d.t==tier);}
+function apply(){
+  const list=filtered(),shown=new Set(list.map(d=>d.i));
+  D.forEach(d=>{const m=markers[d.i];if(shown.has(d.i)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
+  countEl.textContent=" · "+list.length;
+  listEl.innerHTML=list.map(d=>`
+    <div class="row" data-i="${d.i}">
+      <div class="ebadge" style="background:${TCOL[d.t]}">${ic(d)}</div>
+      <div class="body">
+        <div class="nm">${d.mine?'⭐ ':''}${d.n}</div>
+        <div class="mt">${d.c} · ${d.p}</div>
+      </div>
+      <div class="rt"><span class="s">★</span>${d.r.toFixed(1)}</div>
+    </div>`).join('');
+}
+document.getElementById('chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');tier=c.dataset.t;apply();
+});
+listEl.addEventListener('click',e=>{
+  const row=e.target.closest('.row');if(!row)return;
+  const m=markers[row.dataset.i];if(!m)return;
+  map.panTo(m.getLatLng(),{animate:true});
+  m.openPopup();
+});
+function openSheet(o){document.body.classList.toggle('sheet-open',o);setTimeout(()=>map.invalidateSize(),280);}
+document.getElementById('burger').addEventListener('click',()=>openSheet(!document.body.classList.contains('sheet-open')));
+document.getElementById('closeSheet').addEventListener('click',()=>openSheet(false));
+apply();
+</script>
+</body>
+</html>
