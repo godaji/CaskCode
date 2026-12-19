@@ -128,7 +128,7 @@ function dist(a){const R=6371,dLat=(a.lat-STAY.lat)*Math.PI/180,dLng=(a.lng-STAY
 D.forEach((d,i)=>{d.i=i;d.d=dist(d);d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
 
 const map=L.map('map',{zoomControl:true,attributionControl:false}).setView([35.68,139.75],12);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18}).addTo(map);
 L.marker([STAY.lat,STAY.lng],{icon:L.divIcon({className:'',html:'<div class="stayIcon">🏨</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000})
  .bindPopup('<div class="pop"><b>Light Kiyosumi-Shirakawa</b><div class="pm">Our stay · Kiyosumi-Shirakawa</div><a href="https://maps.app.goo.gl/tWRRxf4fwb3SsBbs6" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>').addTo(map);
 

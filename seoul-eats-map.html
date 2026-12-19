@@ -91,15 +91,16 @@ const ICON={
 const ic=d=>ICON[d.c]||"🍴";
 // ck: corkage note (string) — shown as a wine badge; "Corkage-free" filter keeps entries whose ck contains "free"
 const D=[
- {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:2,r:4.4,rv:110,p:"₩20,000–60,000",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true},
- {n:"Dwaejijeon (돼지전) — Hapjeong",c:"Pork BBQ",t:2,r:4.6,rv:54,p:"₩20,000–30,000",a:"Hapjeong / Mapo",lat:37.5497852,lng:126.9102101,id:"ChIJazVKkZmZfDUR4Pbn1blLiIY",mine:true,ck:"Corkage: 1 bottle free"}
+ {n:"Iganey Lamb Skewers (이가네 양꼬치) — Hapjeong",c:"Lamb Skewers",t:2,r:4.4,rv:110,p:"₩20,000–60,000",a:"Hapjeong / Mapo",lat:37.5496812,lng:126.9122731,id:"ChIJwdi1RgmZfDURJP7QbWsAdlI",mine:true,ck:"Corkage: not allowed"},
+ {n:"Dwaejijeon (돼지전) — Hapjeong",c:"Pork BBQ",t:2,r:4.6,rv:54,p:"₩20,000–30,000",a:"Hapjeong / Mapo",lat:37.5497852,lng:126.9102101,id:"ChIJazVKkZmZfDUR4Pbn1blLiIY",mine:true,ck:"Corkage: 1 bottle free"},
+ {n:"Minso Hanu (민소한우) — Seo-Yeouido",c:"Korean BBQ",t:3,r:4.0,rv:178,p:"₩40,000+",a:"Yeouido / Yeongdeungpo",lat:37.5229056,lng:126.9242728,id:"ChIJ80CbBz2ffDURZTAe2-dGNZU",mine:true,ck:"Corkage-free"}
 ];
 const ckFree=d=>d.ck&&/free/i.test(d.ck);
 D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
 
 const map=L.map('map',{zoomControl:true,attributionControl:false}).setView([37.55,126.98],12);
 // Esri World Topo tiles — no API key (same approach as the Tokyo map)
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18}).addTo(map);
 
 const markers={};
 D.forEach(d=>{
