@@ -121,7 +121,7 @@ D.forEach(d=>{
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="fpin${d.hong?' hong':(d.mine?' mine':'')}" style="background:${TCOL[d.t]}">${ic(d)}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-15]})});
   const ckline=d.ck?`<div class="ckline">🍷 ${d.ck}</div>`:'';
   const recline=d.rec?`<div class="recline">👍 ${d.rec}</div>`:'';
-  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.hong?'🏅 ':(d.mine?'⭐ ':'')}${d.n}</b>${d.hong?'<span class="hongbadge">Hongchelin</span>':''}</div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from home</div>${recline}${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
+  m.bindPopup(`<div class="pop"><div class="ph"><span class="pe">${ic(d)}</span><b>${d.hong?'🏅 ':(d.mine?'⭐ ':'')}${d.n}</b>${d.hong?'<span class="hongbadge">Hong-chelin</span>':''}</div><div class="pm">${d.c} · ★${d.r.toFixed(1)} (${d.rv.toLocaleString()})<br>${d.p} · ${d.a} · ${d.d.toFixed(1)} km from home</div>${recline}${ckline}<a href="${d.gmap}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`,{autoPan:false});
   markers[d.i]=m;
 });
 map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[HOME.lat,HOME.lng]]),{padding:[40,40],maxZoom:15});
