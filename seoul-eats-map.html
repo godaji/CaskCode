@@ -85,7 +85,7 @@ const ICON={
  "Lamb Skewers":"🍢","Korean BBQ":"🥩","Pork BBQ":"🥓","Samgyeopsal":"🥓","Chicken":"🍗","Fried Chicken":"🍗",
  "Jjigae":"🍲","Gukbap":"🍲","Noodles":"🍜","Naengmyeon":"🍜","Kalguksu":"🍜","Gimbap":"🍙",
  "Tteokbokki":"🌶️","Sushi":"🍣","Hoe (Sashimi)":"🐟","Jokbal":"🍖","Bossam":"🍖",
- "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️","Mexican":"🌮","Chinese":"🥡"
+ "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️","Mexican":"🌮","Chinese":"🥡","Clams":"🦪"
 };
 const ic=d=>ICON[d.c]||"🍴";
 // ck: corkage note (string) — shown as a wine badge; "Corkage-free" filter keeps entries whose ck contains "free"
@@ -96,7 +96,8 @@ const D=[
  {n:"Chungkiwa Town (청기와타운) — Hongdae",c:"Korean BBQ",t:2,r:4.5,rv:188,p:"A$19–67",a:"Hongdae / Mapo",lat:37.5542982,lng:126.9209742,id:"ChIJBSc4xdWZfDURv-p7pd3SYTM",mine:true,ck:"Corkage-free"},
  {n:"Kyochon Chicken (교촌치킨) — Hongdae",c:"Fried Chicken",t:1,r:4.0,rv:2107,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5535944,lng:126.9201354,id:"ChIJOc4lEduYfDURupLmvgHXcMs",mine:true,ck:"Corkage: not allowed"},
  {n:"Tio de Santa Barbara (멕시칸) — Hongdae",c:"Mexican",t:1,r:4.4,rv:94,p:"A$10–19",a:"Hongdae / Mapo",lat:37.5499846,lng:126.9180793,id:"ChIJ7xEYzwyZfDURKsCAcD7v0cc",mine:true,ck:"Corkage: not allowed"},
- {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true}
+ {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true,ck:"Corkage: not allowed"},
+ {n:"Hawai Jogae (하와이조개, 조개찜) — Hongdae",c:"Clams",t:1,r:4.9,rv:992,p:"A$19–76",a:"Hongdae / Mapo",lat:37.5520766,lng:126.9226757,id:"ChIJ_yxF2MSYfDUR55ybZSlrar8",mine:true,ck:"Corkage: 1 bottle free"}
 ];
 const ckFree=d=>d.ck&&/free/i.test(d.ck);
 D.forEach((d,i)=>{d.i=i;d.gmap="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.n)+"&query_place_id="+d.id;});
