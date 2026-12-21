@@ -114,7 +114,7 @@ const ICON={
  "Lamb Skewers":"🍢","Korean BBQ":"🥩","Pork BBQ":"🥓","Samgyeopsal":"🥓","Chicken":"🍗","Fried Chicken":"🍗",
  "Jjigae":"🍲","Gukbap":"🍲","Noodles":"🍜","Naengmyeon":"🍜","Kalguksu":"🍜","Gimbap":"🍙",
  "Tteokbokki":"🌶️","Sushi":"🍣","Hoe (Sashimi)":"🐟","Jokbal":"🍖","Bossam":"🍖",
- "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️","Mexican":"🌮","Chinese":"🥡","Clams":"🦪","Bossam / Jeon":"🥘"
+ "Korean Set":"🍱","Bakery":"🥐","Cafe":"☕","Dessert":"🍰","Bar":"🍺","Hotpot":"🍲","Western":"🍽️","Mexican":"🌮","Chinese":"🥡","Clams":"🦪","Bossam / Jeon":"🥘","Tofu":"🍲"
 };
 const ic=d=>ICON[d.c]||"🍴";
 // ck: corkage note (string) — shown as a wine badge; "Corkage-free" filter keeps entries whose ck contains "free"
@@ -128,7 +128,8 @@ const D=[
  {n:"Il Il Hyang (일일향, 중국집) — Gongdeok",c:"Chinese",t:1,r:4.1,rv:878,p:"A$10–19",a:"Gongdeok / Mapo",lat:37.5411296,lng:126.9491709,id:"ChIJ8-TLDKaYfDURDUQ84SMQ_yQ",mine:true,ck:"Corkage: not allowed",rec:"Jjajangmyeon (짜장면) A$8 · Sweet & sour pork (탕수육) A$21 · Seafood fried rice (삼선볶음밥) A$10"},
  {n:"Hawai Jogae (하와이조개, 조개찜) — Hongdae",c:"Clams",t:1,r:4.9,rv:992,p:"A$19–76",a:"Hongdae / Mapo",lat:37.5520766,lng:126.9226757,id:"ChIJ_yxF2MSYfDUR55ybZSlrar8",mine:true,ck:"Corkage: 1 bottle free",rec:"Grilled clam set for 2 (조개구이 세트) A$48"},
  {n:"Mapo Naru (마포나루) — Acro",c:"Bossam / Jeon",t:1,r:4.0,rv:265,p:"A$19–29",a:"Mapo-daero / Mapo",lat:37.5412537,lng:126.9489374,id:"ChIJCfvqdKaYfDURPRfs4rhgcx4",mine:true,ck:"Corkage: not allowed",rec:"Seafood pancake (해물파전) A$17 · Oyster bossam (굴보쌈) A$33 · Spicy braised chicken (닭볶음탕) A$30"},
- {n:"Hyeongje Galbi (형제갈비) — Sinchon",c:"Korean BBQ",t:2,r:3.8,rv:1028,p:"A$40+",a:"Sinchon / Seodaemun",lat:37.5577272,lng:126.9373668,id:"ChIJDbDtBZSYfDURCGZZsVIzlvg",mine:true,ck:"Corkage: not allowed",rec:"Fresh & marinated galbi (생갈비·양념갈비) A$48 · Pyongyang cold noodles (평양냉면) A$14"}
+ {n:"Hyeongje Galbi (형제갈비) — Sinchon",c:"Korean BBQ",t:2,r:3.8,rv:1028,p:"A$40+",a:"Sinchon / Seodaemun",lat:37.5577272,lng:126.9373668,id:"ChIJDbDtBZSYfDURCGZZsVIzlvg",mine:true,ck:"Corkage: not allowed",rec:"Fresh & marinated galbi (생갈비·양념갈비) A$48 · Pyongyang cold noodles (평양냉면) A$14"},
+ {n:"Hwanggeum Kongbat (황금콩밭) — Mapo",c:"Tofu",t:1,r:4.3,rv:1105,p:"A$10–19",a:"Mapo-daero / Mapo",lat:37.5509285,lng:126.9567625,id:"ChIJJ-gxpXeifDUR-UWa6w9-IBw",mine:true,top:true}
 ];
 const ckFree=d=>d.ck&&/free/i.test(d.ck);
 const HOME={lat:37.5572,lng:126.9245};
@@ -155,7 +156,7 @@ map.fitBounds(D.map(d=>[d.lat,d.lng]).concat([[HOME.lat,HOME.lng]]),{padding:[40
 let tier="all",corkageOnly=false;
 const listEl=document.getElementById('list'),countEl=document.getElementById('count');
 function filtered(){return D.filter(d=>(tier==="all"||d.t==tier)&&(!corkageOnly||ckFree(d)))
-  .sort((a,b)=>((b.hong?1:0)-(a.hong?1:0))||(b.r-a.r));}
+  .sort((a,b)=>((b.top?1:0)-(a.top?1:0))||((b.hong?1:0)-(a.hong?1:0))||(b.r-a.r));}
 function apply(){
   const list=filtered(),shown=new Set(list.map(d=>d.i));
   D.forEach(d=>{const m=markers[d.i];if(shown.has(d.i)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);});
